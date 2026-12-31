@@ -1,5 +1,5 @@
 extends CanvasLayer
-## واجهة عربي RTL + لوحة عالم مصر 90 (المعرض / الوظائف / العقارات / البنك / الشركات / التعديل)
+## واجهة عربي RTL + لوحة عالم مصر 90 + أزرار لمس متوافقة مع iPhone و Android والكمبيوتر
 
 var _car: VehicleBody3D
 var _money_lbl: Label
@@ -14,6 +14,7 @@ var _city_opt: OptionButton
 func _ready() -> void:
 	_car = get_parent().find_child("PlayerCar", true, false)
 	_build_hud()
+	_build_touch_controls()
 	_build_hub()
 	GameState.state_changed.connect(_refresh)
 	GameState.toast.connect(_show_toast)
@@ -21,8 +22,8 @@ func _ready() -> void:
 
 func _build_hud() -> void:
 	var top := HBoxContainer.new()
-	top.position = Vector2(20, 16)
-	top.add_theme_constant_override("separation", 12)
+	top.position = Vector2(18, 14)
+	top.add_theme_constant_override("separation", 10)
 	add_child(top)
 
 	_money_lbl = _make_pill("💰 1,500 ج.م")
@@ -34,9 +35,24 @@ func _build_hud() -> void:
 	top.add_child(hub_btn)
 
 	var job_btn := Button.new()
-	job_btn.text = "💼 خلّص مشوار (+فلوس)"
+	job_btn.text = "💼 مشوار (+فلوس)"
 	job_btn.pressed.connect(func(): GameState.complete_job_trip(2.5))
 	top.add_child(job_btn)
+
+	var cam_btn := Button.new()
+	cam_btn.text = "🎥"
+	cam_btn.pressed.connect(func(): if _car: _car.cycle_camera())
+	top.add_child(cam_btn)
+
+	var light_btn := Button.new()
+	light_btn.text = "💡"
+	light_btn.pressed.connect(func(): if _car: _car.toggle_lights())
+	top.add_child(light_btn)
+
+	var night_btn := Button.new()
+	night_btn.text = "🌙"
+	night_btn.pressed.connect(func(): if _car: _car.toggle_night())
+	top.add_child(night_btn)
 
 	_speed_lbl = _make_pill("0 كم/س | G1")
 	_speed_lbl.position = Vector2(20, 650)
@@ -47,10 +63,33 @@ func _build_hud() -> void:
 	add_child(_stats_lbl)
 
 	_toast_lbl = Label.new()
-	_toast_lbl.position = Vector2(360, 24)
+	_toast_lbl.position = Vector2(360, 62)
 	_toast_lbl.add_theme_font_size_override("font_size", 20)
 	_toast_lbl.add_theme_color_override("font_color", Color("#fbbf24"))
 	add_child(_toast_lbl)
+
+func _build_touch_controls() -> void:
+	# أزرار لمس (تظهر تلقائيًا على الموبايل/التابلت — وتشتغل بالماوس كمان!)
+	var show_touch := DisplayServer.is_touchscreen_available() or OS.has_feature("web_android") or OS.has_feature("web_ios")
+	if not show_touch:
+		return
+
+	var make_pad := func(txt: String, pos: Vector2, sz: Vector2, on_down: Callable, on_up: Callable) -> void:
+		var b := Button.new()
+		b.text = txt
+		b.position = pos
+		b.size = sz
+		b.add_theme_font_size_override("font_size", 24)
+		b.modulate = Color(1, 1, 1, 0.78)
+		b.button_down.connect(on_down)
+		b.button_up.connect(on_up)
+		add_child(b)
+
+	make_pad.call("◀", Vector2(28, 520), Vector2(90, 90), func(): _car.touch_steer = 1.0, func(): _car.touch_steer = 0.0)
+	make_pad.call("▶", Vector2(130, 520), Vector2(90, 90), func(): _car.touch_steer = -1.0, func(): _car.touch_steer = 0.0)
+	make_pad.call("🛑", Vector2(940, 520), Vector2(88, 90), func(): _car.touch_brake = true, func(): _car.touch_brake = false)
+	make_pad.call("🚀", Vector2(1040, 520), Vector2(88, 90), func(): _car.touch_nitro = true, func(): _car.touch_nitro = false)
+	make_pad.call("⚡ بنزين", Vector2(1140, 480), Vector2(110, 130), func(): _car.touch_thr = 1.0, func(): _car.touch_thr = 0.0)
 
 func _make_pill(txt: String) -> Label:
 	var l := Label.new()
@@ -61,8 +100,8 @@ func _make_pill(txt: String) -> Label:
 
 func _build_hub() -> void:
 	_hub_panel = PanelContainer.new()
-	_hub_panel.position = Vector2(140, 70)
-	_hub_panel.size = Vector2(1000, 560)
+	_hub_panel.position = Vector2(120, 70)
+	_hub_panel.size = Vector2(1040, 560)
 	_hub_panel.visible = false
 	add_child(_hub_panel)
 
@@ -84,7 +123,7 @@ func _build_hub() -> void:
 	tabs.add_child(close_b)
 
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(960, 480)
+	scroll.custom_minimum_size = Vector2(1000, 480)
 	vb.add_child(scroll)
 	_hub_list = VBoxContainer.new()
 	_hub_list.add_theme_constant_override("separation", 6)

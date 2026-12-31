@@ -11,6 +11,12 @@ var gear: int = 1
 var rpm: float = 850.0
 var is_night: bool = false
 
+# تحكم باللمس للموبايل (iPhone / Android)
+var touch_thr: float = 0.0
+var touch_steer: float = 0.0
+var touch_brake: bool = false
+var touch_nitro: bool = false
+
 var _body_mesh: MeshInstance3D
 var _cabin_mesh: MeshInstance3D
 var _custom_model: Node3D
@@ -179,27 +185,36 @@ func _try_load_glb(path: String) -> bool:
 		return true
 	return false
 
+func cycle_camera() -> void:
+	cam_mode = (cam_mode + 1) % 3
+	_cam_chase.current = (cam_mode != 2)
+	_cam_cockpit.current = (cam_mode == 2)
+	_cockpit_wheel.visible = (cam_mode == 2)
+	var names := ["خارجي قريب", "خارجي بعيد", "من جوّه العربية"]
+	GameState.emit_signal("toast", "🎥 الكاميرا: %s" % names[cam_mode])
+
+func toggle_lights() -> void:
+	light_mode = (light_mode + 1) % 3
+	_update_lights()
+	var lnames := ["نور مطفي/أوتو", "نور واطي", "نور عالي 🔦"]
+	GameState.emit_signal("toast", "💡 %s" % lnames[light_mode])
+
+func toggle_night() -> void:
+	is_night = not is_night
+	if _sun:
+		_sun.light_energy = 0.15 if is_night else 1.8
+	_update_lights()
+	GameState.emit_signal("toast", "🌙 ليل" if is_night else "☀️ نهار")
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_C:
-				cam_mode = (cam_mode + 1) % 3
-				_cam_chase.current = (cam_mode != 2)
-				_cam_cockpit.current = (cam_mode == 2)
-				_cockpit_wheel.visible = (cam_mode == 2)
-				var names := ["خارجي قريب", "خارجي بعيد", "من جوّه العربية"]
-				GameState.emit_signal("toast", "🎥 الكاميرا: %s" % names[cam_mode])
+				cycle_camera()
 			KEY_L:
-				light_mode = (light_mode + 1) % 3
-				_update_lights()
-				var lnames := ["نور مطفي/أوتو", "نور واطي", "نور عالي 🔦"]
-				GameState.emit_signal("toast", "💡 %s" % lnames[light_mode])
+				toggle_lights()
 			KEY_N:
-				is_night = not is_night
-				if _sun:
-					_sun.light_energy = 0.15 if is_night else 1.8
-				_update_lights()
-				GameState.emit_signal("toast", "🌙 ليل" if is_night else "☀️ نهار")
+				toggle_night()
 			KEY_R:
 				global_position += Vector3(0, 1.5, 0)
 				rotation = Vector3(0, rotation.y, 0)
@@ -228,19 +243,21 @@ func _update_lights() -> void:
 func _physics_process(delta: float) -> void:
 	var v: Dictionary = Catalog.get_vehicle(GameState.current_vehicle)
 	var eng_mult := 1.0 + float(GameState.upgrades.get("engine", 0)) * 0.14
-	var nos_on := Input.is_key_pressed(KEY_SHIFT) and GameState.nos > 1.0
+	var nos_on := (Input.is_key_pressed(KEY_SHIFT) or touch_nitro) and GameState.nos > 1.0
 
-	var thr := 0.0
+	var thr := touch_thr
 	if Input.is_action_pressed("ui_up") or Input.is_key_pressed(KEY_W):
 		thr += 1.0
 	if Input.is_action_pressed("ui_down") or Input.is_key_pressed(KEY_S):
 		thr -= 1.0
+	thr = clamp(thr, -1.0, 1.0)
 
-	var steer_in := 0.0
+	var steer_in := touch_steer
 	if Input.is_action_pressed("ui_left") or Input.is_key_pressed(KEY_A):
 		steer_in += 1.0
 	if Input.is_action_pressed("ui_right") or Input.is_key_pressed(KEY_D):
 		steer_in -= 1.0
+	steer_in = clamp(steer_in, -1.0, 1.0)
 
 	if nos_on and thr > 0.0:
 		GameState.nos = max(0.0, GameState.nos - delta * 24.0)
@@ -249,7 +266,7 @@ func _physics_process(delta: float) -> void:
 
 	var base_force: float = float(v["engine"]) * eng_mult * (1.6 if nos_on else 1.0)
 	engine_force = thr * base_force
-	brake = 28.0 if Input.is_key_pressed(KEY_SPACE) else 0.0
+	brake = 28.0 if (Input.is_key_pressed(KEY_SPACE) or touch_brake) else 0.0
 	steering = move_toward(steering, steer_in * max_steer, delta * 3.5)
 
 	current_speed_kmh = linear_velocity.length() * 3.6
