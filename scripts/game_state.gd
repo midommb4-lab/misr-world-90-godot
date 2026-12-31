@@ -38,8 +38,8 @@ func _process(delta: float) -> void:
 		var hm_inc := 0.0
 		for h in owned_homes:
 			hm_inc += h.get("income", 0.0)
-		var bk_inc := floor(bank * 0.02)
-		var total := co_inc + hm_inc + bk_inc
+		var bk_inc: float = floor(bank * 0.02)
+		var total: float = co_inc + hm_inc + bk_inc
 		if total > 0:
 			money += total
 			save_game()
