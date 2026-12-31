@@ -30,7 +30,7 @@ func _build_hud() -> void:
 	top.add_child(_money_lbl)
 
 	var hub_btn := Button.new()
-	hub_btn.text = "🏙️ عالم 90 (B)"
+	hub_btn.text = "🏙️ ع السريع (B)"
 	hub_btn.pressed.connect(_toggle_hub)
 	top.add_child(hub_btn)
 
