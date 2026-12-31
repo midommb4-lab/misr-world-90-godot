@@ -9,7 +9,7 @@ config_version=5
 config/name="ع السريع"
 config/description="ع السريع — لعبة سواقة وعالم مفتوح لكل مصر بمحرك Godot 4 — شوارع واقعية، عربيات وموتسيكلات، وظائف، عقارات، بنك، تعديل، وفيو داخلي."
 run/main_scene="res://scenes/main.tscn"
-config/features=PackedStringArray("4.3", "Forward Plus")
+config/features=PackedStringArray("4.3", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]

@@ -38,9 +38,10 @@ jobs:
 
       - name: Export Godot Web build
         run: |
+          ls -la ~/.local/share/godot/export_templates/4.3.stable/ || true
           mkdir -p "${EXPORT_DIR}"
           godot --headless --import --quit || true
-          godot --headless --export-release "Web" "${EXPORT_DIR}/index.html"
+          godot --headless --verbose --export-release "Web" "${EXPORT_DIR}/index.html"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
