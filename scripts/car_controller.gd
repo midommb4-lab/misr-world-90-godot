@@ -5,7 +5,7 @@ extends VehicleBody3D
 @export var max_rpm: float = 7200.0
 
 var cam_mode: int = 0 # 0: خارجي قريب, 1: خارجي بعيد, 2: من جوّه العربية (Cockpit)
-var light_mode: int = 0 # 0: مطفي/أوتوماتيك, 1: واطي, 2: عالي
+var is_flashing: bool = false # فلاشر عالي مع الضغط على L (والنور تلقائي بالليل)
 var current_speed_kmh: float = 0.0
 var gear: int = 1
 var rpm: float = 850.0
@@ -193,46 +193,49 @@ func cycle_camera() -> void:
 	var names := ["خارجي قريب", "خارجي بعيد", "من جوّه العربية"]
 	GameState.emit_signal("toast", "🎥 الكاميرا: %s" % names[cam_mode])
 
-func toggle_lights() -> void:
-	light_mode = (light_mode + 1) % 3
+func set_flasher(on: bool) -> void:
+	if is_flashing == on:
+		return
+	is_flashing = on
 	_update_lights()
-	var lnames := ["نور مطفي/أوتو", "نور واطي", "نور عالي 🔦"]
-	GameState.emit_signal("toast", "💡 %s" % lnames[light_mode])
 
 func toggle_night() -> void:
 	is_night = not is_night
 	if _sun:
 		_sun.light_energy = 0.15 if is_night else 1.8
 	_update_lights()
-	GameState.emit_signal("toast", "🌙 ليل" if is_night else "☀️ نهار")
+	GameState.emit_signal("toast", "🌙 ليل (النور اشتغل تلقائي)" if is_night else "☀️ نهار (النور اتطفى تلقائي)")
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
-			KEY_C:
-				cycle_camera()
-			KEY_L:
-				toggle_lights()
-			KEY_N:
-				toggle_night()
-			KEY_R:
-				global_position += Vector3(0, 1.5, 0)
-				rotation = Vector3(0, rotation.y, 0)
-				linear_velocity = Vector3.ZERO
+	if event is InputEventKey and not event.echo:
+		if event.keycode == KEY_L:
+			set_flasher(event.pressed)
+			return
+		if event.pressed:
+			match event.keycode:
+				KEY_C:
+					cycle_camera()
+				KEY_N:
+					toggle_night()
+				KEY_R:
+					global_position += Vector3(0, 1.5, 0)
+					rotation = Vector3(0, rotation.y, 0)
+					linear_velocity = Vector3.ZERO
 
 func _update_lights() -> void:
-	var eff := light_mode if light_mode > 0 else (1 if is_night else 0)
 	var energy := 0.0
 	var rng := 75.0
 	var ang := 36.0
-	if eff == 1:
-		energy = 4.5
-		rng = 80.0
-		ang = 38.0
-	elif eff == 2:
-		energy = 10.5
-		rng = 160.0
+	if is_flashing:
+		# فلاشر عالي فوري
+		energy = 12.0
+		rng = 165.0
 		ang = 48.0
+	elif is_night:
+		# نور واطي تلقائي بالليل
+		energy = 4.5
+		rng = 82.0
+		ang = 38.0
 	_head_l.light_energy = energy
 	_head_l.spot_range = rng
 	_head_l.spot_angle = ang

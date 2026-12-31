@@ -45,8 +45,9 @@ func _build_hud() -> void:
 	top.add_child(cam_btn)
 
 	var light_btn := Button.new()
-	light_btn.text = "💡"
-	light_btn.pressed.connect(func(): if _car: _car.toggle_lights())
+	light_btn.text = "🔦 فلاشر (L)"
+	light_btn.button_down.connect(func(): if _car: _car.set_flasher(true))
+	light_btn.button_up.connect(func(): if _car: _car.set_flasher(false))
 	top.add_child(light_btn)
 
 	var night_btn := Button.new()
