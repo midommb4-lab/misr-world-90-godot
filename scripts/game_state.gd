@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 			money += total
 			save_game()
 			emit_signal("state_changed")
-			emit_signal("toast", "💵 أرباح تلقائية: +%d ج.م" % int(total))
+			emit_signal("toast", "أرباح تلقائية: +%d ج.م"% int(total))
 
 func buy_or_equip_vehicle(id: String) -> void:
 	var v: Dictionary = Catalog.get_vehicle(id)
@@ -53,10 +53,10 @@ func buy_or_equip_vehicle(id: String) -> void:
 		paint_color = v["color"]
 		save_game()
 		emit_signal("state_changed")
-		emit_signal("toast", "✅ ركبت: %s" % v["name"])
+		emit_signal("toast", "ركبت: %s"% v["name"])
 		return
 	if money < v["price"]:
-		emit_signal("toast", "فلوسك مش كفاية! محتاج %d ج.م" % int(v["price"] - money))
+		emit_signal("toast", "فلوسك مش كفاية! محتاج %d ج.م"% int(v["price"] - money))
 		return
 	money -= v["price"]
 	owned_vehicles.append(id)
@@ -64,14 +64,14 @@ func buy_or_equip_vehicle(id: String) -> void:
 	paint_color = v["color"]
 	save_game()
 	emit_signal("state_changed")
-	emit_signal("toast", "🎉 مبروك! اشتريت %s" % v["name"])
+	emit_signal("toast", "مبروك! اشتريت %s"% v["name"])
 
 func set_job(job_id: String) -> void:
 	current_job = job_id
 	var j: Dictionary = Catalog.get_job(job_id)
 	save_game()
 	emit_signal("state_changed")
-	emit_signal("toast", "%s وظيفتك الآن: %s" % [j["icon"], j["name"]])
+	emit_signal("toast", "%s وظيفتك الآن: %s"% [j["icon"], j["name"]])
 
 func complete_job_trip(distance_km: float) -> void:
 	var j: Dictionary = Catalog.get_job(current_job)
@@ -79,7 +79,7 @@ func complete_job_trip(distance_km: float) -> void:
 	money += reward
 	save_game()
 	emit_signal("state_changed")
-	emit_signal("toast", "💰 استلمت +%d ج.م من شغل %s" % [reward, j["name"]])
+	emit_signal("toast", "استلمت +%d ج.م من شغل %s"% [reward, j["name"]])
 
 func buy_property(prop_id: String, city_name: String) -> void:
 	for p in Catalog.PROPERTIES:
@@ -88,10 +88,10 @@ func buy_property(prop_id: String, city_name: String) -> void:
 				emit_signal("toast", "فلوسك مش كفاية للعقار ده!")
 				return
 			money -= p["price"]
-			owned_homes.append({"name": "%s · %s" % [p["name"], city_name], "city": city_name, "income": p["income"]})
+			owned_homes.append({"name": "%s · %s"% [p["name"], city_name], "city": city_name, "income": p["income"]})
 			save_game()
 			emit_signal("state_changed")
-			emit_signal("toast", "🏠 مبروك! اشتريت %s في %s" % [p["name"], city_name])
+			emit_signal("toast", "مبروك! اشتريت %s في %s"% [p["name"], city_name])
 			return
 
 func buy_company(co_id: String) -> void:
@@ -106,7 +106,7 @@ func buy_company(co_id: String) -> void:
 			owned_companies.append(co_id)
 			save_game()
 			emit_signal("state_changed")
-			emit_signal("toast", "🏢 مبروك! امتلكت %s" % c["name"])
+			emit_signal("toast", "مبروك! امتلكت %s"% c["name"])
 			return
 
 func refuel_or_charge() -> void:
@@ -120,7 +120,7 @@ func refuel_or_charge() -> void:
 	fuel = 100.0
 	save_game()
 	emit_signal("state_changed")
-	emit_signal("toast", "⛽ تم التفويل/الشحن 100%!")
+	emit_signal("toast", "تم التفويل/الشحن 100%!")
 
 func repair_vehicle() -> void:
 	if health >= 99.0:
@@ -133,7 +133,7 @@ func repair_vehicle() -> void:
 	health = 100.0
 	save_game()
 	emit_signal("state_changed")
-	emit_signal("toast", "🔧 تم إصلاح العربية بالكامل!")
+	emit_signal("toast", "تم إصلاح العربية بالكامل!")
 
 func upgrade_stat(stat: String) -> void:
 	var lvl: int = int(upgrades.get(stat, 0))
@@ -141,13 +141,13 @@ func upgrade_stat(stat: String) -> void:
 		return
 	var cost := 2000 * (lvl + 1)
 	if money < cost:
-		emit_signal("toast", "محتاج %d ج.م للتطوير" % cost)
+		emit_signal("toast", "محتاج %d ج.م للتطوير"% cost)
 		return
 	money -= cost
 	upgrades[stat] = lvl + 1
 	save_game()
 	emit_signal("state_changed")
-	emit_signal("toast", "🚀 اتطور %s للمستوى %d" % [stat, lvl + 1])
+	emit_signal("toast", "نيترو اتطور %s للمستوى %d"% [stat, lvl + 1])
 
 func deposit(amt: float) -> void:
 	if money >= amt:
@@ -155,7 +155,7 @@ func deposit(amt: float) -> void:
 		bank += amt
 		save_game()
 		emit_signal("state_changed")
-		emit_signal("toast", "🏦 تم إيداع %d ج.م" % int(amt))
+		emit_signal("toast", "تم إيداع %d ج.م"% int(amt))
 
 func take_loan(amt: float) -> void:
 	if loan + amt <= 50000.0:
@@ -163,7 +163,7 @@ func take_loan(amt: float) -> void:
 		money += amt
 		save_game()
 		emit_signal("state_changed")
-		emit_signal("toast", "💳 تم صرف قرض %d ج.م" % int(amt))
+		emit_signal("toast", "تم صرف قرض %d ج.م"% int(amt))
 
 func save_game() -> void:
 	var data := {

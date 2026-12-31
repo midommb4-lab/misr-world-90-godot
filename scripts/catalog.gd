@@ -32,19 +32,19 @@ const VEHICLES: Array[Dictionary] = [
 ]
 
 const JOBS: Array[Dictionary] = [
-	{"id": "taxi", "name": "سواق تاكسي", "icon": "🚕", "mult": 1.0, "base": 25},
-	{"id": "delivery", "name": "دليفري / توصيل", "icon": "📦", "mult": 1.35, "base": 40},
-	{"id": "cargo", "name": "نقل بضائع", "icon": "🚚", "mult": 1.85, "base": 75},
-	{"id": "ambulance", "name": "إسعاف وطوارئ", "icon": "🚑", "mult": 2.1, "base": 95},
-	{"id": "police", "name": "شرطة ومطاردة", "icon": "👮", "mult": 2.35, "base": 120},
-	{"id": "vip", "name": "سواق VIP", "icon": "💼", "mult": 2.8, "base": 160},
+	{"id": "taxi", "name": "سواق تاكسي", "icon": "", "mult": 1.0, "base": 25},
+	{"id": "delivery", "name": "دليفري / توصيل", "icon": "", "mult": 1.35, "base": 40},
+	{"id": "cargo", "name": "نقل بضائع", "icon": "", "mult": 1.85, "base": 75},
+	{"id": "ambulance", "name": "إسعاف وطوارئ", "icon": "", "mult": 2.1, "base": 95},
+	{"id": "police", "name": "شرطة ومطاردة", "icon": "", "mult": 2.35, "base": 120},
+	{"id": "vip", "name": "سواق VIP", "icon": "", "mult": 2.8, "base": 160},
 ]
 
 const PROPERTIES: Array[Dictionary] = [
-	{"id": "apt", "name": "شقة مودرن", "icon": "🏢", "price": 25000, "income": 40},
-	{"id": "house", "name": "بيت مستقل", "icon": "🏠", "price": 75000, "income": 120},
-	{"id": "villa", "name": "فيلا فاخرة", "icon": "🏡", "price": 220000, "income": 340},
-	{"id": "palace", "name": "قصر ملكي", "icon": "🏰", "price": 750000, "income": 1200},
+	{"id": "apt", "name": "شقة مودرن", "icon": "", "price": 25000, "income": 40},
+	{"id": "house", "name": "بيت مستقل", "icon": "", "price": 75000, "income": 120},
+	{"id": "villa", "name": "فيلا فاخرة", "icon": "", "price": 220000, "income": 340},
+	{"id": "palace", "name": "قصر ملكي", "icon": "", "price": 750000, "income": 1200},
 ]
 
 const CITIES: Array[String] = [
@@ -54,12 +54,12 @@ const CITIES: Array[String] = [
 ]
 
 const COMPANIES: Array[Dictionary] = [
-	{"id": "coffee", "name": "كافيه كورنيش", "icon": "☕", "price": 15000, "income": 25},
-	{"id": "garage_co", "name": "مركز صيانة وتعديل", "icon": "🔧", "price": 45000, "income": 75},
-	{"id": "delivery_co", "name": "شركة شحن ودليفري", "icon": "🚚", "price": 95000, "income": 160},
-	{"id": "station_co", "name": "سلسلة محطات بنزين", "icon": "⛽", "price": 180000, "income": 310},
-	{"id": "hotel_co", "name": "فندق سياحي 5 نجوم", "icon": "🏨", "price": 420000, "income": 720},
-	{"id": "tech_co", "name": "شركة برمجيات وذكاء", "icon": "💻", "price": 850000, "income": 1500},
+	{"id": "coffee", "name": "كافيه كورنيش", "icon": "", "price": 15000, "income": 25},
+	{"id": "garage_co", "name": "مركز صيانة وتعديل", "icon": "", "price": 45000, "income": 75},
+	{"id": "delivery_co", "name": "شركة شحن ودليفري", "icon": "", "price": 95000, "income": 160},
+	{"id": "station_co", "name": "سلسلة محطات بنزين", "icon": "", "price": 180000, "income": 310},
+	{"id": "hotel_co", "name": "فندق سياحي 5 نجوم", "icon": "", "price": 420000, "income": 720},
+	{"id": "tech_co", "name": "شركة برمجيات وذكاء", "icon": "", "price": 850000, "income": 1500},
 ]
 
 func get_vehicle(id: String) -> Dictionary:

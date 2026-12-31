@@ -64,17 +64,50 @@ func _build_visuals() -> void:
 	# كبينة زجاج احتياطية
 	_cabin_mesh = MeshInstance3D.new()
 	var cm := BoxMesh.new()
-	cm.size = Vector3(1.62, 0.56, 2.0)
+	cm.size = Vector3(1.56, 0.50, 2.05)
 	_cabin_mesh.mesh = cm
-	_cabin_mesh.position = Vector3(0, 1.18, -0.18)
+	_cabin_mesh.position = Vector3(0, 1.12, -0.05)
 	var cmat := StandardMaterial3D.new()
-	cmat.albedo_color = Color("#111a28")
-	cmat.metallic = 0.8
-	cmat.roughness = 0.1
+	cmat.albedo_color = Color("#101a28")
+	cmat.metallic = 0.7
+	cmat.roughness = 0.12
 	_cabin_mesh.material_override = cmat
 	add_child(_cabin_mesh)
 
-	# أنوار أمامية SpotLight حقيقية (واطي / عالي بزر L)
+	# إضاءة خلفية حمراء (تبان بوضوح من ورا العربية) + سبويلر + عادم مزدوج
+	var tail_mat := StandardMaterial3D.new()
+	tail_mat.albedo_color = Color("#ff2a1a")
+	tail_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for sx in [-0.62, 0.62]:
+		var tl := MeshInstance3D.new()
+		var tbm := BoxMesh.new()
+		tbm.size = Vector3(0.42, 0.14, 0.08)
+		tl.mesh = tbm
+		tl.position = Vector3(sx, 0.08, 2.18)
+		tl.material_override = tail_mat
+		_body_mesh.add_child(tl)
+
+		var exh := MeshInstance3D.new()
+		var ecm := CylinderMesh.new()
+		ecm.top_radius = 0.06
+		ecm.bottom_radius = 0.06
+		ecm.height = 0.22
+		exh.mesh = ecm
+		exh.rotation_degrees = Vector3(90, 0, 0)
+		exh.position = Vector3(sx * 0.72, -0.22, 2.22)
+		_body_mesh.add_child(exh)
+
+	var spoiler := MeshInstance3D.new()
+	var sbm := BoxMesh.new()
+	sbm.size = Vector3(1.76, 0.06, 0.34)
+	spoiler.mesh = sbm
+	spoiler.position = Vector3(0, 0.56, 2.04)
+	var spmat := StandardMaterial3D.new()
+	spmat.albedo_color = Color("#11151d")
+	spoiler.material_override = spmat
+	_body_mesh.add_child(spoiler)
+
+	# أنوار أمامية SpotLight حقيقية (واطي تلقائي بالليل / فلاشر عالي بزر L)
 	_head_l = SpotLight3D.new()
 	_head_l.position = Vector3(-0.62, 0.68, -2.2)
 	_head_l.spot_range = 75.0
@@ -160,7 +193,7 @@ func _build_cameras() -> void:
 
 func _apply_vehicle_spec() -> void:
 	var v: Dictionary = Catalog.get_vehicle(GameState.current_vehicle)
-	var loaded := _try_load_glb("res://assets/models/%s.glb" % v["id"])
+	var loaded := _try_load_glb("res://assets/models/%s.glb"% v["id"])
 	if not loaded:
 		loaded = _try_load_glb("res://assets/models/default_car.glb")
 	if _body_mesh:
@@ -191,7 +224,7 @@ func cycle_camera() -> void:
 	_cam_cockpit.current = (cam_mode == 2)
 	_cockpit_wheel.visible = (cam_mode == 2)
 	var names := ["خارجي قريب", "خارجي بعيد", "من جوّه العربية"]
-	GameState.emit_signal("toast", "🎥 الكاميرا: %s" % names[cam_mode])
+	GameState.emit_signal("toast", "كاميرا (C) الكاميرا: %s"% names[cam_mode])
 
 func set_flasher(on: bool) -> void:
 	if is_flashing == on:
@@ -204,7 +237,7 @@ func toggle_night() -> void:
 	if _sun:
 		_sun.light_energy = 0.15 if is_night else 1.8
 	_update_lights()
-	GameState.emit_signal("toast", "🌙 ليل (النور اشتغل تلقائي)" if is_night else "☀️ نهار (النور اتطفى تلقائي)")
+	GameState.emit_signal("toast", "ليل/نهار (N) ليل (النور اشتغل تلقائي)"if is_night else "نهار (النور اتطفى تلقائي)")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and not event.echo:
@@ -268,8 +301,10 @@ func _physics_process(delta: float) -> void:
 		GameState.nos = min(100.0, GameState.nos + delta * 6.0)
 
 	var base_force: float = float(v["engine"]) * eng_mult * (1.6 if nos_on else 1.0)
-	engine_force = thr * base_force
-	brake = 28.0 if (Input.is_key_pressed(KEY_SPACE) or touch_brake) else 0.0
+	# في Godot 4 اتجاه المحرك الموجب يدفع نحو +Z، والكاميرا خلف السيارة عند +Z تنظر إلى -Z
+	# لذلك نعكس الإشارة حتى يتحرك W/Up للأمام بعيدًا عن الكاميرا و S/Down للخلف!
+	engine_force = -thr * base_force
+	brake = 32.0 if (Input.is_key_pressed(KEY_SPACE) or touch_brake) else 0.0
 	steering = move_toward(steering, steer_in * max_steer, delta * 3.5)
 
 	current_speed_kmh = linear_velocity.length() * 3.6
